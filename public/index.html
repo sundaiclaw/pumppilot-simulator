@@ -1,0 +1,54 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PumpPilot Simulator</title>
+  <style>
+    body { font-family: Inter, system-ui, sans-serif; background:#0a1020; color:#e6eefc; margin:0; }
+    .wrap { max-width:860px; margin:30px auto; padding:20px; }
+    .card { background:#121a30; border:1px solid #2a355b; border-radius:14px; padding:16px; margin-bottom:14px; }
+    input, select, button, textarea { width:100%; padding:10px; border-radius:8px; border:1px solid #394b7a; background:#0e1630; color:#fff; }
+    button { background:#46a0ff; border:none; color:#061225; font-weight:700; cursor:pointer; }
+    .grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    pre { background:#0a1229; padding:12px; border-radius:8px; overflow:auto; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>⛽ PumpPilot Simulator</h1>
+    <p>Manage rush-hour chaos at your gas station. Use AI Shift Manager for instant strategy.</p>
+
+    <div class="card grid">
+      <div><label>Fuel Stock (%)</label><input id="fuelStock" type="number" min="0" max="100" value="42"></div>
+      <div><label>Cash on Hand ($)</label><input id="cashOnHand" type="number" min="0" value="1850"></div>
+      <div><label>Customer Mood</label>
+        <select id="customerMood"><option>calm</option><option selected>impatient</option><option>angry</option></select>
+      </div>
+      <div><label>Incidents</label><input id="incidents" value="pump 3 slow, coffee machine down"></div>
+    </div>
+
+    <div class="card">
+      <button id="run">Run AI Shift Manager</button>
+      <p id="status"></p>
+      <pre id="out">Awaiting command...</pre>
+    </div>
+  </div>
+<script>
+run.onclick = async () => {
+  status.textContent = 'Contacting OpenRouter...';
+  out.textContent = '';
+  const payload = {
+    fuelStock: +fuelStock.value,
+    cashOnHand: +cashOnHand.value,
+    customerMood: customerMood.value,
+    incidents: incidents.value
+  };
+  const r = await fetch('/api/ai-plan', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)});
+  const data = await r.json();
+  status.textContent = r.ok ? `AI response ready (${data.model})` : 'AI request failed';
+  out.textContent = JSON.stringify(data, null, 2);
+};
+</script>
+</body>
+</html>
